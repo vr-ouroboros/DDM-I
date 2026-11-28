@@ -6,7 +6,10 @@ import '../theme/brasa_theme.dart';
 enum FiltroBusca { todos, proximos, entregaRapida, melhorAvaliacao }
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, required this.produtos});
+
+  final List<Produto> produtos;
+
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
@@ -19,7 +22,11 @@ class _SearchScreenState extends State<SearchScreen> {
   FiltroBusca _filtro = FiltroBusca.todos;
   int _destaque = 0;
 
-  static const _destaques = [0, 1, 3];
+  static const _idsDestaques = [
+    'burger-brasa',
+    'pizza-pepperoni',
+    'brownie-quente',
+  ];
 
   @override
   void initState() {
@@ -47,7 +54,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final categorias = {
       for (final c in CatalogoFicticio.categorias) c.id: c.nome.toLowerCase(),
     };
-    final encontrados = CatalogoFicticio.produtos.where((p) {
+    final encontrados = widget.produtos.where((p) {
       final nomeCategoria = categorias[p.categoriaId] ?? '';
       final corresponde = texto.isEmpty ||
           p.nome.toLowerCase().contains(texto) ||
@@ -145,15 +152,15 @@ class _SearchScreenState extends State<SearchScreen> {
     ]),
   );
 
-  Widget _carrossel() => Column(children: [
+  Widget _carrossel(List<Produto> destaques) => Column(children: [
     SizedBox(
       height: 142,
       child: PageView.builder(
         controller: _pagina,
-        itemCount: _destaques.length,
+        itemCount: destaques.length,
         onPageChanged: (i) => setState(() => _destaque = i),
         itemBuilder: (context, i) {
-          final p = CatalogoFicticio.produtos[_destaques[i]];
+          final p = destaques[i];
           return Padding(
             padding: const EdgeInsets.only(right: 10),
             child: Container(
@@ -185,7 +192,7 @@ class _SearchScreenState extends State<SearchScreen> {
     ),
     const SizedBox(height: 9),
     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      for (var i = 0; i < _destaques.length; i++)
+      for (var i = 0; i < destaques.length; i++)
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: i == _destaque ? 19 : 7, height: 7,
@@ -231,6 +238,13 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final resultados = _resultados;
+    final produtosPorId = {
+      for (final produto in widget.produtos) produto.id: produto,
+    };
+    final destaques = [
+      for (final id in _idsDestaques)
+        if (produtosPorId[id] case final Produto produto) produto,
+    ];
     return Scaffold(
       body: SafeArea(child: Column(children: [
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(19, 19, 19, 18), children: [
@@ -286,15 +300,18 @@ class _SearchScreenState extends State<SearchScreen> {
             ]),
           ),
           const SizedBox(height: 19),
-          Row(children: [
-            const Expanded(child: Text('Destaques da Brasa',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
-            const Text('Deslize para ver', style: TextStyle(
-              color: BrasaCores.secundario, fontSize: 10)),
-          ]),
-          const SizedBox(height: 11),
-          _carrossel(),
-          const SizedBox(height: 19),
+          if (destaques.isNotEmpty) ...[
+            Row(children: [
+              const Expanded(child: Text('Destaques da Brasa',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+              if (destaques.length > 1)
+                const Text('Deslize para ver', style: TextStyle(
+                  color: BrasaCores.secundario, fontSize: 10)),
+            ]),
+            const SizedBox(height: 11),
+            _carrossel(destaques),
+            const SizedBox(height: 19),
+          ],
           Row(children: [
             const Expanded(child: Text('Resultados',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),

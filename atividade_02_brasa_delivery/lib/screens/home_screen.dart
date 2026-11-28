@@ -4,7 +4,10 @@ import '../data/cart_state.dart';
 import '../theme/brasa_theme.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.produtos});
+
+  final List<Produto> produtos;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -35,14 +38,16 @@ class _HomeScreenState extends State<HomeScreen> {
   int get quantidade => carrinho.quantidade;
   double get subtotal => carrinho.subtotal;
 
-  List<Produto> get produtos => CatalogoFicticio.produtos.where((p) {
-        final t = consulta.trim().toLowerCase();
-        return (categoria == null || categoria == p.categoriaId) &&
-            (t.isEmpty ||
-                p.nome.toLowerCase().contains(t) ||
-                p.restaurante.toLowerCase().contains(t) ||
-                p.descricao.toLowerCase().contains(t));
-      }).toList();
+  List<Produto> get produtosFiltrados {
+    final t = consulta.trim().toLowerCase();
+    return widget.produtos.where((p) {
+      return (categoria == null || categoria == p.categoriaId) &&
+          (t.isEmpty ||
+              p.nome.toLowerCase().contains(t) ||
+              p.restaurante.toLowerCase().contains(t) ||
+              p.descricao.toLowerCase().contains(t));
+    }).toList();
+  }
 
   void mensagem(String texto) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -69,8 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
       showDragHandle: true,
       builder: (modalContext) => StatefulBuilder(
         builder: (modalContext, atualizar) {
-          final itens = CatalogoFicticio.produtos
-              .where((p) => carrinho.quantidadeDo(p.id) > 0).toList();
+          final itens = carrinho.produtos.toList();
           return SafeArea(
             top: false,
             child: Padding(
@@ -214,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filtrados = produtos;
+    final filtrados = produtosFiltrados;
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
