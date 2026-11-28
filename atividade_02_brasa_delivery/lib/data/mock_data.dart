@@ -1,4 +1,3 @@
-/// Dados estáticos fictícios: nenhum backend é acessado.
 class Categoria {
   final String id;
   final String nome;
@@ -37,7 +36,8 @@ abstract final class CatalogoFicticio {
     Categoria(id: 'massas', nome: 'Massas', imagem: 'assets/images/massa.png'),
   ];
 
-  static const produtos = <Produto>[
+  /// Registros inseridos no SQLite na criação do catálogo.
+  static const produtosIniciais = <Produto>[
     Produto(id: 'burger-brasa', nome: 'Smash da Brasa', restaurante: 'Brasa Burger',
       categoriaId: 'lanches', imagem: 'assets/images/burger.png',
       descricao: 'Pão brioche, carne smash, queijo e molho da casa.',
